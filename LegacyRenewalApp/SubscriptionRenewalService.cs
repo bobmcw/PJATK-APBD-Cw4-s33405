@@ -4,6 +4,28 @@ namespace LegacyRenewalApp
 {
     public class SubscriptionRenewalService
     {
+        private void validateInput(int customerId, int seatCount)
+        {
+            
+        }
+
+        private string normalizePaymentMethod(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                throw new ArgumentException("Payment method is required");
+            }
+            return input.Trim().ToUpperInvariant();
+        }
+
+        private string normalizePlanCode(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                throw new ArgumentException("Plan code is required");
+            }
+            return input.Trim().ToUpperInvariant();
+        }
         public RenewalInvoice CreateRenewalInvoice(
             int customerId,
             string planCode,
@@ -12,28 +34,12 @@ namespace LegacyRenewalApp
             bool includePremiumSupport,
             bool useLoyaltyPoints)
         {
-            if (customerId <= 0)
-            {
-                throw new ArgumentException("Customer id must be positive");
-            }
-
-            if (string.IsNullOrWhiteSpace(planCode))
-            {
-                throw new ArgumentException("Plan code is required");
-            }
-
             if (seatCount <= 0)
             {
                 throw new ArgumentException("Seat count must be positive");
             }
-
-            if (string.IsNullOrWhiteSpace(paymentMethod))
-            {
-                throw new ArgumentException("Payment method is required");
-            }
-
-            string normalizedPlanCode = planCode.Trim().ToUpperInvariant();
-            string normalizedPaymentMethod = paymentMethod.Trim().ToUpperInvariant();
+            string normalizedPlanCode = normalizePlanCode(planCode);
+            string normalizedPaymentMethod = normalizePaymentMethod(paymentMethod); 
 
             var customerRepository = new CustomerRepository();
             var planRepository = new SubscriptionPlanRepository();
