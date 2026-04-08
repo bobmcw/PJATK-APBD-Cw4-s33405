@@ -63,21 +63,9 @@ namespace LegacyRenewalApp
             discountAmount += baseAmount * seniorityDiscount.Multiplier;
             notes += seniorityDiscount.Note;
 
-            if (seatCount >= 50)
-            {
-                discountAmount += baseAmount * 0.12m;
-                notes += "large team discount; ";
-            }
-            else if (seatCount >= 20)
-            {
-                discountAmount += baseAmount * 0.08m;
-                notes += "medium team discount; ";
-            }
-            else if (seatCount >= 10)
-            {
-                discountAmount += baseAmount * 0.04m;
-                notes += "small team discount; ";
-            }
+            var teamSizeDiscount = DiscountRepository.TeamSizeDiscount(seatCount);
+            discountAmount += baseAmount * teamSizeDiscount.Multiplier;
+            notes += teamSizeDiscount.Note;
 
             if (useLoyaltyPoints && customer.LoyaltyPoints > 0)
             {
