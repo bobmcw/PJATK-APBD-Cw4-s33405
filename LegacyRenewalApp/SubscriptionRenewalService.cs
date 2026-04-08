@@ -4,11 +4,6 @@ namespace LegacyRenewalApp
 {
     public class SubscriptionRenewalService
     {
-        private void validateInput(int customerId, int seatCount)
-        {
-            
-        }
-
         private string normalizePaymentMethod(string input)
         {
             if (string.IsNullOrWhiteSpace(input))
@@ -38,6 +33,7 @@ namespace LegacyRenewalApp
             {
                 throw new ArgumentException("Seat count must be positive");
             }
+            
             string normalizedPlanCode = normalizePlanCode(planCode);
             string normalizedPaymentMethod = normalizePaymentMethod(paymentMethod); 
 
@@ -56,17 +52,13 @@ namespace LegacyRenewalApp
             decimal discountAmount = 0m;
             string notes = string.Empty;
 
-            discountAmount += baseAmount * customer.Segment.DiscountMultplier();
-            notes += customer.Segment.Note();
-
-            var seniorityDiscount = DiscountRepository.SeniorityDiscount(customer.YearsWithCompany);
-            discountAmount += baseAmount * seniorityDiscount.Multiplier;
-            notes += seniorityDiscount.Note;
-
-            var teamSizeDiscount = DiscountRepository.TeamSizeDiscount(seatCount);
-            discountAmount += baseAmount * teamSizeDiscount.Multiplier;
-            notes += teamSizeDiscount.Note;
-
+            var discount = new DiscountBuilder(baseAmount)
+                .SeatCount(seatCount)
+                .Segment(customer.Segment)
+                .YearsWithCompany(customer.YearsWithCompany)
+                .build();
+            discountAmount = baseAmount * discount.Multiplier;
+            notes = discount.Note;
             if (useLoyaltyPoints && customer.LoyaltyPoints > 0)
             {
                 int pointsToUse = customer.LoyaltyPoints > 200 ? 200 : customer.LoyaltyPoints;
