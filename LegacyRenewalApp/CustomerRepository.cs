@@ -17,6 +17,11 @@ namespace LegacyRenewalApp
 
         public Customer GetById(int customerId)
         {
+            if (customerId <= 0)
+            {
+                throw new ArgumentException("Customer id must be positive");
+            }
+            
             int randomWaitTime = new Random().Next(500);
             Thread.Sleep(randomWaitTime);
 
