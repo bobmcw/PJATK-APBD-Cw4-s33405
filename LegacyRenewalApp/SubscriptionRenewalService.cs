@@ -58,17 +58,10 @@ namespace LegacyRenewalApp
 
             discountAmount += baseAmount * customer.Segment.DiscountMultplier();
             notes += customer.Segment.Note();
-            
-            if (customer.YearsWithCompany >= 5)
-            {
-                discountAmount += baseAmount * 0.07m;
-                notes += "long-term loyalty discount; ";
-            }
-            else if (customer.YearsWithCompany >= 2)
-            {
-                discountAmount += baseAmount * 0.03m;
-                notes += "basic loyalty discount; ";
-            }
+
+            var seniorityDiscount = DiscountRepository.SeniorityDiscount(customer.YearsWithCompany);
+            discountAmount += baseAmount * seniorityDiscount.Multiplier;
+            notes += seniorityDiscount.Note;
 
             if (seatCount >= 50)
             {
