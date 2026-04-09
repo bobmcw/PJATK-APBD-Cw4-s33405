@@ -52,21 +52,21 @@ namespace LegacyRenewalApp
             decimal discountAmount = 0m;
             string notes = string.Empty;
 
-            var discount = new DiscountBuilder(baseAmount)
+            var discountBuilder = new PriceBuilder(baseAmount)
                 .SeatCount(seatCount)
                 .Segment(customer.Segment)
-                .YearsWithCompany(customer.YearsWithCompany)
-                .build();
-            discountAmount = baseAmount * discount.Multiplier;
-            notes = discount.Note;
+                .YearsWithCompany(customer.YearsWithCompany);
+            
             if (useLoyaltyPoints && customer.LoyaltyPoints > 0)
             {
-                int pointsToUse = customer.LoyaltyPoints > 200 ? 200 : customer.LoyaltyPoints;
-                discountAmount += pointsToUse;
-                notes += $"loyalty points used: {pointsToUse}; ";
+                discountBuilder.LoyaltyPoints(customer.LoyaltyPoints);
             }
 
-            decimal subtotalAfterDiscount = baseAmount - discountAmount;
+            var price = discountBuilder.build();
+
+            notes = price.Note;
+            decimal subtotalAfterDiscount = price.Ammount;
+            
             if (subtotalAfterDiscount < 300m)
             {
                 subtotalAfterDiscount = 300m;
