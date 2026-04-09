@@ -55,90 +55,16 @@ namespace LegacyRenewalApp
             var discountBuilder = new PriceBuilder(baseAmount)
                 .SeatCount(seatCount)
                 .Segment(customer.Segment)
-                .YearsWithCompany(customer.YearsWithCompany);
+                .YearsWithCompany(customer.YearsWithCompany)
+                .LoyaltyPoints(useLoyaltyPoints ? customer.LoyaltyPoints : 0)
+                .SupportPlan(includePremiumSupport ? normalizedPlanCode : string.Empty)
+                .PaymentType(normalizedPaymentMethod)
+                .Country(customer.Country);
             
-            if (useLoyaltyPoints && customer.LoyaltyPoints > 0)
-            {
-                discountBuilder.LoyaltyPoints(customer.LoyaltyPoints);
-            }
-
             var price = discountBuilder.build();
-            decimal subtotalAfterDiscount = price.Ammount;
+            var finalAmount = price.Ammount;
             notes = price.Note;
             
-            decimal supportFee = 0m;
-            if (includePremiumSupport)
-            {
-                if (normalizedPlanCode == "START")
-                {
-                    supportFee = 250m;
-                }
-                else if (normalizedPlanCode == "PRO")
-                {
-                    supportFee = 400m;
-                }
-                else if (normalizedPlanCode == "ENTERPRISE")
-                {
-                    supportFee = 700m;
-                }
-
-                notes += "premium support included; ";
-            }
-
-            decimal paymentFee = 0m;
-            if (normalizedPaymentMethod == "CARD")
-            {
-                paymentFee = (subtotalAfterDiscount + supportFee) * 0.02m;
-                notes += "card payment fee; ";
-            }
-            else if (normalizedPaymentMethod == "BANK_TRANSFER")
-            {
-                paymentFee = (subtotalAfterDiscount + supportFee) * 0.01m;
-                notes += "bank transfer fee; ";
-            }
-            else if (normalizedPaymentMethod == "PAYPAL")
-            {
-                paymentFee = (subtotalAfterDiscount + supportFee) * 0.035m;
-                notes += "paypal fee; ";
-            }
-            else if (normalizedPaymentMethod == "INVOICE")
-            {
-                paymentFee = 0m;
-                notes += "invoice payment; ";
-            }
-            else
-            {
-                throw new ArgumentException("Unsupported payment method");
-            }
-
-            decimal taxRate = 0.20m;
-            if (customer.Country == "Poland")
-            {
-                taxRate = 0.23m;
-            }
-            else if (customer.Country == "Germany")
-            {
-                taxRate = 0.19m;
-            }
-            else if (customer.Country == "Czech Republic")
-            {
-                taxRate = 0.21m;
-            }
-            else if (customer.Country == "Norway")
-            {
-                taxRate = 0.25m;
-            }
-
-            decimal taxBase = subtotalAfterDiscount + supportFee + paymentFee;
-            decimal taxAmount = taxBase * taxRate;
-            decimal finalAmount = taxBase + taxAmount;
-
-            if (finalAmount < 500m)
-            {
-                finalAmount = 500m;
-                notes += "minimum invoice amount applied; ";
-            }
-
             var invoice = new RenewalInvoice
             {
                 InvoiceNumber = $"INV-{DateTime.UtcNow:yyyyMMdd}-{customerId}-{normalizedPlanCode}",
@@ -148,9 +74,9 @@ namespace LegacyRenewalApp
                 SeatCount = seatCount,
                 BaseAmount = Math.Round(baseAmount, 2, MidpointRounding.AwayFromZero),
                 DiscountAmount = Math.Round(discountAmount, 2, MidpointRounding.AwayFromZero),
-                SupportFee = Math.Round(supportFee, 2, MidpointRounding.AwayFromZero),
-                PaymentFee = Math.Round(paymentFee, 2, MidpointRounding.AwayFromZero),
-                TaxAmount = Math.Round(taxAmount, 2, MidpointRounding.AwayFromZero),
+                SupportFee = Math.Round(0m, 2, MidpointRounding.AwayFromZero),
+                PaymentFee = Math.Round(0m, 2, MidpointRounding.AwayFromZero),
+                TaxAmount = Math.Round(0m, 2, MidpointRounding.AwayFromZero),
                 FinalAmount = Math.Round(finalAmount, 2, MidpointRounding.AwayFromZero),
                 Notes = notes.Trim(),
                 GeneratedAt = DateTime.UtcNow

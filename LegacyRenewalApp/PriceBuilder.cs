@@ -7,6 +7,9 @@ public class PriceBuilder(decimal baseAmmount)
     private int _seatCount = 0;
     private int _yearsWithCompany = 0;
     private int _loyaltyPoints = 0;
+    private string _supportCode = string.Empty;
+    private string _paymentName = string.Empty;
+    private string _countryName = string.Empty;
     
     public PriceBuilder Segment(ISegmentType type)
     {
@@ -29,6 +32,24 @@ public class PriceBuilder(decimal baseAmmount)
     public PriceBuilder LoyaltyPoints(int points)
     {
         _loyaltyPoints = points;
+        return this;
+    }
+
+    public PriceBuilder SupportPlan(string code)
+    {
+        _supportCode = code;
+        return this;
+    }
+
+    public PriceBuilder PaymentType(string name)
+    {
+        _paymentName = name;
+        return this;
+    }
+
+    public PriceBuilder Country(string name)
+    {
+        _countryName = name;
         return this;
     }
 
@@ -55,7 +76,18 @@ public class PriceBuilder(decimal baseAmmount)
             subtotalAfterDiscount = 300m;
             d.Note += "minimum discounted subtotal applied; ";
         }
-        return new Price(subtotalAfterDiscount, d.Note);
+
+        var priceAfterDiscounts = new Price(subtotalAfterDiscount, d.Note);
+        priceAfterDiscounts += FeeRepository.SupportPrice(_supportCode);
+        priceAfterDiscounts += priceAfterDiscounts * FeeRepository.PaymentFee(_paymentName);
+        priceAfterDiscounts += priceAfterDiscounts * FeeRepository.CountryTaxRate(_countryName);
+
+        if (priceAfterDiscounts.Ammount < 500m)
+        {
+            priceAfterDiscounts = new Price(500m, priceAfterDiscounts.Note + "minumum invoice ammount applied; ");
+        }
+        
+        return priceAfterDiscounts;
 
     }
     
