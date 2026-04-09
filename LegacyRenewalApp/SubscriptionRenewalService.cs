@@ -64,13 +64,8 @@ namespace LegacyRenewalApp
 
             var price = discountBuilder.build();
             decimal subtotalAfterDiscount = price.Ammount;
+            notes = price.Note;
             
-            if (subtotalAfterDiscount < 300m)
-            {
-                subtotalAfterDiscount = 300m;
-                notes += "minimum discounted subtotal applied; ";
-            }
-
             decimal supportFee = 0m;
             if (includePremiumSupport)
             {

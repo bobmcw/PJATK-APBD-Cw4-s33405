@@ -47,7 +47,15 @@ public class PriceBuilder(decimal baseAmmount)
             pointsToUse = _loyaltyPoints > 200 ? 200 : _loyaltyPoints;
             d.Note += $"loyalty points used: {pointsToUse}; ";
         }
-        return new Price((_base - (discountAmount * d.Multiplier)) - pointsToUse, d.Note);
+
+        decimal subtotalAfterDiscount = _base - (discountAmount * d.Multiplier) - pointsToUse;
+        
+        if (subtotalAfterDiscount < 300m)
+        {
+            subtotalAfterDiscount = 300m;
+            d.Note += "minimum discounted subtotal applied; ";
+        }
+        return new Price(subtotalAfterDiscount, d.Note);
 
     }
     
