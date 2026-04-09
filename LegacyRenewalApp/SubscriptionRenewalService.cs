@@ -49,8 +49,6 @@ namespace LegacyRenewalApp
             }
 
             decimal baseAmount = (plan.MonthlyPricePerSeat * seatCount * 12m) + plan.SetupFee;
-            decimal discountAmount = 0m;
-            string notes = string.Empty;
 
             var discountBuilder = new PriceBuilder(baseAmount)
                 .SeatCount(seatCount)
@@ -62,8 +60,6 @@ namespace LegacyRenewalApp
                 .Country(customer.Country);
             
             var price = discountBuilder.build();
-            var finalAmount = price.Ammount;
-            notes = price.Note;
             
             var invoice = new RenewalInvoice
             {
@@ -72,13 +68,13 @@ namespace LegacyRenewalApp
                 PlanCode = normalizedPlanCode,
                 PaymentMethod = normalizedPaymentMethod,
                 SeatCount = seatCount,
-                BaseAmount = Math.Round(baseAmount, 2, MidpointRounding.AwayFromZero),
-                DiscountAmount = Math.Round(discountAmount, 2, MidpointRounding.AwayFromZero),
-                SupportFee = Math.Round(0m, 2, MidpointRounding.AwayFromZero),
-                PaymentFee = Math.Round(0m, 2, MidpointRounding.AwayFromZero),
-                TaxAmount = Math.Round(0m, 2, MidpointRounding.AwayFromZero),
-                FinalAmount = Math.Round(finalAmount, 2, MidpointRounding.AwayFromZero),
-                Notes = notes.Trim(),
+                BaseAmount = Math.Round(price.BaseAmount, 2, MidpointRounding.AwayFromZero),
+                DiscountAmount = Math.Round(price.DiscountAmount, 2, MidpointRounding.AwayFromZero),
+                SupportFee = Math.Round(price.SupportFee, 2, MidpointRounding.AwayFromZero),
+                PaymentFee = Math.Round(price.PaymentFee, 2, MidpointRounding.AwayFromZero),
+                TaxAmount = Math.Round(price.Tax, 2, MidpointRounding.AwayFromZero),
+                FinalAmount = Math.Round(price.Total, 2, MidpointRounding.AwayFromZero),
+                Notes = price.Notes.Trim(),
                 GeneratedAt = DateTime.UtcNow
             };
 

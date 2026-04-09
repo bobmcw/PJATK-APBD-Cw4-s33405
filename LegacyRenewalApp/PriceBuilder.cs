@@ -53,11 +53,13 @@ public class PriceBuilder(decimal baseAmmount)
         return this;
     }
 
-    public Price build()
+    public InvoiceSubtotal build()
     {
         
         var discountMultplier = _type.DiscountMultplier();
         var note = _type.Note();
+        var subtotal = new InvoiceSubtotal();
+        
         Discount d = new Discount(discountMultplier, note);
         var discountAmount = _base;
         d += DiscountRepository.SeniorityDiscount(_yearsWithCompany);
@@ -78,16 +80,29 @@ public class PriceBuilder(decimal baseAmmount)
         }
 
         var priceAfterDiscounts = new Price(subtotalAfterDiscount, d.Note);
-        priceAfterDiscounts += FeeRepository.SupportPrice(_supportCode);
-        priceAfterDiscounts += priceAfterDiscounts * FeeRepository.PaymentFee(_paymentName);
-        priceAfterDiscounts += priceAfterDiscounts * FeeRepository.CountryTaxRate(_countryName);
+        
+        var supportFee = FeeRepository.SupportPrice(_supportCode);
+        priceAfterDiscounts += supportFee;
+        
+        var paymentFee = priceAfterDiscounts * FeeRepository.PaymentFee(_paymentName);
+        priceAfterDiscounts += paymentFee;
+            
+        var tax = priceAfterDiscounts * FeeRepository.CountryTaxRate(_countryName);
+        priceAfterDiscounts += tax;
 
         if (priceAfterDiscounts.Ammount < 500m)
         {
             priceAfterDiscounts = new Price(500m, priceAfterDiscounts.Note + "minumum invoice ammount applied; ");
         }
         
-        return priceAfterDiscounts;
+        subtotal.BaseAmount = _base;
+        subtotal.DiscountAmount = discountAmount * d.Multiplier - pointsToUse;
+        subtotal.SupportFee = supportFee.Ammount;
+        subtotal.SupportFee = paymentFee.Ammount;
+        subtotal.Tax = tax.Ammount;
+        subtotal.Total = priceAfterDiscounts.Ammount;
+        subtotal.Notes = priceAfterDiscounts.Note;
+        return subtotal;
 
     }
     
