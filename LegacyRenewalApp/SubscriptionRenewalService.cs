@@ -63,8 +63,6 @@ namespace LegacyRenewalApp
             }
 
             var price = discountBuilder.build();
-
-            notes = price.Note;
             decimal subtotalAfterDiscount = price.Ammount;
             
             if (subtotalAfterDiscount < 300m)

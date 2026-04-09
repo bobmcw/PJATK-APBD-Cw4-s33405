@@ -38,16 +38,16 @@ public class PriceBuilder(decimal baseAmmount)
         var discountMultplier = _type.DiscountMultplier();
         var note = _type.Note();
         Discount d = new Discount(discountMultplier, note);
-        var discountAmount = 0;
+        var discountAmount = _base;
         d += DiscountRepository.SeniorityDiscount(_yearsWithCompany);
         d += DiscountRepository.TeamSizeDiscount(_seatCount);
+        int pointsToUse = 0;
         if (_loyaltyPoints > 0)
         {
-            int pointsToUse = _loyaltyPoints > 200 ? 200 : _loyaltyPoints;
-            discountAmount += pointsToUse;
+            pointsToUse = _loyaltyPoints > 200 ? 200 : _loyaltyPoints;
             d.Note += $"loyalty points used: {pointsToUse}; ";
         }
-        return new Price((baseAmmount - discountAmount) * d.Multiplier, d.Note);
+        return new Price((_base - (discountAmount * d.Multiplier)) - pointsToUse, d.Note);
 
     }
     
